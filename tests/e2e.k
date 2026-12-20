@@ -26,5 +26,15 @@ fn main() {
     bad_alg.alg_id = 9;
     let r_alg = pqc_hybridsig::hybrid_verify(bad_alg, 9001);
     assert(!r_alg.ok && r_alg.rc == 1);
+
+    var zero_pk = sig;
+    zero_pk.cls_pk = 0;
+    let r_zpk = pqc_hybridsig::hybrid_verify(zero_pk, 9001);
+    assert(!r_zpk.ok && r_zpk.rc == 2 && !r_zpk.classical_ok);
+    var zero_c = sig;
+    zero_c.pqc_c = 0;
+    let r_zc = pqc_hybridsig::hybrid_verify(zero_c, 9001);
+    assert(!r_zc.ok && r_zc.rc == 2 && !r_zc.pqc_ok);
+    assert(pqc_hybridsig::hybridsig_diagnostic(99) == "unknown hybridsig error");
     print("E2E OK");
 }
