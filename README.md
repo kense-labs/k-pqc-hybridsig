@@ -1,6 +1,6 @@
 # k-pqc-hybridsig
 
-K2009 · 混合后量子双签名 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2009 · 混合后量子双签名 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 混合后量子双签名（经典 Schnorr + ML-DSA 复合签名）：严格与逻辑要求经典与后量子两枚签名同时有效、上下文域分隔及算法标识匹配。
 
@@ -11,7 +11,7 @@ K2009 · 混合后量子双签名 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE)
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_hybridsig;`：
 
 ```sh
-k add kense-labs/k-pqc-hybridsig --version "^0.1.0"
+k add kense-labs/k-pqc-hybridsig --version "^0.1.1"
 k lock
 k audit
 ```
