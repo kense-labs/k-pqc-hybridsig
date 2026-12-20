@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_hybridsig_core;
 
 import std;
 
