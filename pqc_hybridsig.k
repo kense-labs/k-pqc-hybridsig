@@ -29,20 +29,21 @@ fn hybridsig_diagnostic(rc: i64) -> const u8[:] {
 }
 
 // Sign both classical Schnorr and lattice PQC components over domain-separated prehash
-fn hybrid_sign(alg_id: i64, sk_cls: i64, sk_pqc: i64, msg_id: i64) -> CompositeSig {
+inline fn hybrid_sign(alg_id: i64, sk_cls: i64, sk_pqc: i64, msg_id: i64) -> CompositeSig {
     let prehash = (pqc_hybridsig_core::hash64(0x434f4d50, alg_id, msg_id, 0x2026) % 1000000) as i64;
-    // Classical Schnorr
-    let pk_cls = pqc_hybridsig_core::mod_pow(pqc_hybridsig_core::SCHNORR_G, sk_cls % (pqc_hybridsig_core::SCHNORR_P - 1), pqc_hybridsig_core::SCHNORR_P);
+    // Classical Schnorr via O(1) fixed-base pow2_mod_p
+    let sk_red = if sk_cls >= 0 && sk_cls < 10000018 { sk_cls } else { sk_cls % 10000018 };
+    let pk_cls = pqc_hybridsig_core::pow2_mod_p(sk_red);
     let k_nonce = ((pqc_hybridsig_core::hash64(0x4b4e4f4e, sk_cls, prehash, alg_id) % 500000) + 17) as i64;
-    let r_val = pqc_hybridsig_core::mod_pow(pqc_hybridsig_core::SCHNORR_G, k_nonce, pqc_hybridsig_core::SCHNORR_P);
-    let e_val = (pqc_hybridsig_core::hash64(0x5343484e, r_val, pk_cls, prehash) % ((pqc_hybridsig_core::SCHNORR_P - 1) as u64)) as i64;
-    let s_val = (k_nonce + e_val * sk_cls) % (pqc_hybridsig_core::SCHNORR_P - 1);
+    let r_val = pqc_hybridsig_core::pow2_mod_p(k_nonce);
+    let e_val = (pqc_hybridsig_core::hash64(0x5343484e, r_val, pk_cls, prehash) % 10000018) as i64;
+    let s_val = (k_nonce + e_val * sk_cls) % 10000018;
 
     // Lattice PQC component
     let a_pub = ((pqc_hybridsig_core::hash64(0x414d4154, sk_pqc, alg_id, 1) % 50000) + 101) as i64;
-    let t_pub = (a_pub * sk_pqc) % pqc_hybridsig_core::MLDSA_Q;
+    let t_pub = pqc_hybridsig_core::mod_q(a_pub * sk_pqc);
     let y_nonce = ((pqc_hybridsig_core::hash64(0x594e4f4e, sk_pqc, prehash, 2) % 40000) + 500) as i64;
-    let w_val = (a_pub * y_nonce) % pqc_hybridsig_core::MLDSA_Q;
+    let w_val = pqc_hybridsig_core::mod_q(a_pub * y_nonce);
     let c_val = ((pqc_hybridsig_core::hash64(0x4d4c4453, w_val, t_pub, prehash) % 61) + 1) as i64;
     let z_val = y_nonce + c_val * sk_pqc;
 
@@ -59,7 +60,7 @@ fn hybrid_sign(alg_id: i64, sk_cls: i64, sk_pqc: i64, msg_id: i64) -> CompositeS
 }
 
 // Strict AND composite verification: requires BOTH classical AND PQC signatures valid
-fn hybrid_verify(sig: CompositeSig, msg_id: i64) -> HybridSigResult {
+inline fn hybrid_verify(sig: CompositeSig, msg_id: i64) -> HybridSigResult {
     if sig.alg_id != 1 && sig.alg_id != 2 {
         return HybridSigResult { ok: false, rc: 1, classical_ok: false, pqc_ok: false };
     }
